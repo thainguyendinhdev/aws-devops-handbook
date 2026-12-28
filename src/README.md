@@ -42,7 +42,7 @@ Mỗi chương gồm: **Khái niệm → Sơ đồ → Thực hành (Console / C
 
 ## App mẫu dùng xuyên suốt
 
-Toàn bộ lab dùng chung một app Node.js nhỏ trong [`examples/app`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/app):
+Toàn bộ lab dùng chung một app Node.js nhỏ trong [`examples/app`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/app):
 
 - `GET /` — trang HTML hiển thị hostname, phiên bản, môi trường
 - `GET /health` — health check cho ALB / ECS

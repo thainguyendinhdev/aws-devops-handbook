@@ -69,7 +69,7 @@ exec > >(tee /var/log/user-data.log) 2>&1
 APP_DIR=/opt/demo-web
 APP_VERSION="v1"
 APP_ENV="ec2"
-REPO_URL="https://github.com/thaind2025/aws-devops-handbook.git"
+REPO_URL="https://github.com/thainguyendinhdev/aws-devops-handbook.git"
 
 # --- 1. Gói hệ thống ---
 dnf update -y

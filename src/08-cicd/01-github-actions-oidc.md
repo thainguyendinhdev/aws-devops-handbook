@@ -36,13 +36,13 @@ AWS IAM được cấu hình để **tin** token do `token.actions.githubusercon
 {
   "iss": "https://token.actions.githubusercontent.com",
   "aud": "sts.amazonaws.com",
-  "sub": "repo:thaind2025/demo-web:environment:prd",
-  "repository": "thaind2025/demo-web",
+  "sub": "repo:thainguyendinhdev/demo-web:environment:prd",
+  "repository": "thainguyendinhdev/demo-web",
   "ref": "refs/heads/main",
   "environment": "prd",
   "event_name": "push",
-  "workflow_ref": "thaind2025/demo-web/.github/workflows/deploy-ecs.yml@refs/heads/main",
-  "actor": "thaind2025"
+  "workflow_ref": "thainguyendinhdev/demo-web/.github/workflows/deploy-ecs.yml@refs/heads/main",
+  "actor": "thainguyendinhdev"
 }
 ```
 
@@ -81,7 +81,7 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     subgraph GitHub
-      R[repo thaind2025/demo-web] --> W[workflow deploy-ecs.yml]
+      R[repo thainguyendinhdev/demo-web] --> W[workflow deploy-ecs.yml]
       W -->|environment: dev| JD[job deploy-dev]
       W -->|environment: prd<br/>cần duyệt| JP[job deploy-prd]
     end
@@ -112,7 +112,7 @@ flowchart LR
 1. **IAM** → **Roles** → **Create role**.
 2. **Trusted entity type:** `Web identity`.
 3. **Identity provider:** `token.actions.githubusercontent.com`; **Audience:** `sts.amazonaws.com`.
-4. **GitHub organization:** `thaind2025`; **GitHub repository:** `demo-web`; **GitHub branch:** để trống (ta sửa trust policy bằng tay ở bước 5).
+4. **GitHub organization:** `thainguyendinhdev`; **GitHub repository:** `demo-web`; **GitHub branch:** để trống (ta sửa trust policy bằng tay ở bước 5).
 5. **Next** → chưa gắn policy → **Role name:** `demo-github-actions` → **Create role**.
 6. Mở role vừa tạo → tab **Trust relationships** → **Edit trust policy**, thay bằng:
 
@@ -131,9 +131,9 @@ flowchart LR
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
           "token.actions.githubusercontent.com:sub": [
-            "repo:thaind2025/demo-web:ref:refs/heads/main",
-            "repo:thaind2025/demo-web:environment:dev",
-            "repo:thaind2025/demo-web:environment:prd"
+            "repo:thainguyendinhdev/demo-web:ref:refs/heads/main",
+            "repo:thainguyendinhdev/demo-web:environment:dev",
+            "repo:thainguyendinhdev/demo-web:environment:prd"
           ]
         }
       }
@@ -213,7 +213,7 @@ Giải thích từng statement:
 
 ### Cách 2 — Terraform
 
-Code đầy đủ: [`examples/terraform/04-github-oidc`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/04-github-oidc).
+Code đầy đủ: [`examples/terraform/04-github-oidc`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/04-github-oidc).
 
 Trích đoạn chính:
 

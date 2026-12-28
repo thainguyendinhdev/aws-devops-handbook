@@ -125,7 +125,7 @@ flowchart TB
 
 ### 1. Helm chart cho app
 
-Chart đầy đủ: [`examples/eks/helm/demo-web`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/eks/helm/demo-web).
+Chart đầy đủ: [`examples/eks/helm/demo-web`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/eks/helm/demo-web).
 
 ```
 demo-web/
@@ -265,7 +265,7 @@ module "karpenter" {
 }
 ```
 
-Code mẫu [`examples/eks/terraform`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/eks/terraform) đã gắn tag `karpenter.sh/discovery = demo-eks` cho private subnet và security group của node — Karpenter dựa vào tag này để biết đặt node ở đâu.
+Code mẫu [`examples/eks/terraform`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/eks/terraform) đã gắn tag `karpenter.sh/discovery = demo-eks` cho private subnet và security group của node — Karpenter dựa vào tag này để biết đặt node ở đâu.
 
 **Cài controller** (chạy trên managed node group có sẵn, không chạy trên node do chính nó tạo):
 
@@ -376,7 +376,7 @@ gitops-repo/
 └── platform/                   # LB controller, Karpenter, ESO... cũng quản lý bằng Argo CD
 ```
 
-**Application** ([`examples/eks/argocd/application.yaml`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/eks/argocd)):
+**Application** ([`examples/eks/argocd/application.yaml`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/eks/argocd)):
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1

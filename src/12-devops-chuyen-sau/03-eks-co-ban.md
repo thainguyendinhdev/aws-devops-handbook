@@ -279,7 +279,7 @@ eksctl tạo mọi thứ bằng CloudFormation stack `eksctl-demo-eks-*` — xem
 
 ### Bước 1B — Tạo cluster bằng Terraform (cách dùng trong công ty)
 
-Code đầy đủ: [`examples/eks/terraform`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/eks/terraform). Dùng module cộng đồng `terraform-aws-modules/vpc` và `terraform-aws-modules/eks` (v21):
+Code đầy đủ: [`examples/eks/terraform`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/eks/terraform). Dùng module cộng đồng `terraform-aws-modules/vpc` và `terraform-aws-modules/eks` (v21):
 
 ```hcl
 module "eks" {
@@ -412,7 +412,7 @@ kubectl get ingressclass          # phải thấy "alb"
 
 ### Bước 4 — Deploy app mẫu
 
-Manifest đầy đủ: [`examples/eks/k8s`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/eks/k8s). Image là `demo-web` đã push lên ECR ở [chương ECR](../06-ecs/02-ecr.md) — node role có sẵn quyền `AmazonEC2ContainerRegistryReadOnly` nên không cần cấu hình pull secret.
+Manifest đầy đủ: [`examples/eks/k8s`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/eks/k8s). Image là `demo-web` đã push lên ECR ở [chương ECR](../06-ecs/02-ecr.md) — node role có sẵn quyền `AmazonEC2ContainerRegistryReadOnly` nên không cần cấu hình pull secret.
 
 **Deployment** — tương đương task definition + ECS service:
 

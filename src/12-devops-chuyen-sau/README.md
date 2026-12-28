@@ -95,4 +95,4 @@ Không có lựa chọn đúng tuyệt đối — đề thi AWS luôn ưu tiên 
 | Session Manager plugin | [chương SSM](../04-ec2/05-ssm.md) | 07, 08 |
 | Packer (tuỳ chọn) | `brew install packer` | 09 |
 
-Code mẫu: [`examples/cloudformation`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/cloudformation), [`examples/cdk`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/cdk), [`examples/codepipeline`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/codepipeline) và các thư mục khác được nhắc trong từng chương.
+Code mẫu: [`examples/cloudformation`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/cloudformation), [`examples/cdk`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/cdk), [`examples/codepipeline`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/codepipeline) và các thư mục khác được nhắc trong từng chương.

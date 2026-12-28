@@ -282,7 +282,7 @@ Với Auto Scaling Group, instance mới tự chạy `ExecStartPre` → luôn c�
 
 > ⚠️ **Cảnh báo:** ECS **không** hỗ trợ "lấy cả path". Mỗi biến phải liệt kê một dòng trong `secrets`. Biến trong `environment` được ưu tiên hơn biến cùng tên trong `environmentFiles`; tốt nhất là **không để trùng tên** giữa các khối.
 
-**Tự động hoá bằng Terraform** — code mẫu [`examples/terraform/03-ecs-fargate/envs/dev/main.tf`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/03-ecs-fargate/envs/dev) đã làm sẵn: mọi parameter dưới `/demo/<env>/web/` thành một biến môi trường.
+**Tự động hoá bằng Terraform** — code mẫu [`examples/terraform/03-ecs-fargate/envs/dev/main.tf`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/03-ecs-fargate/envs/dev) đã làm sẵn: mọi parameter dưới `/demo/<env>/web/` thành một biến môi trường.
 
 ```hcl
 locals {

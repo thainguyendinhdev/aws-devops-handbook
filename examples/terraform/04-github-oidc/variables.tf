@@ -5,7 +5,7 @@ variable "aws_region" {
 }
 
 variable "github_owner" {
-  description = "User hoặc organization GitHub, ví dụ: thaind2025"
+  description = "User hoặc organization GitHub, ví dụ: thainguyendinhdev"
   type        = string
 }
 

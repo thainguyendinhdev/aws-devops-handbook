@@ -9,7 +9,7 @@
 > **Liên quan chứng chỉ:** DOP (domain SDLC Automation), DVA (Deployment)
 > **Chi phí lab:** GitHub Actions miễn phí 2.000 phút/tháng cho repo private (không giới hạn với repo public); ECR ~0.10 USD/GB/tháng (cập nhật: 12/2026)
 
-Code đầy đủ nằm ở [`examples/fullstack/.github`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/fullstack/.github) và gồm 4 file:
+Code đầy đủ nằm ở [`examples/fullstack/.github`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/fullstack/.github) và gồm 4 file:
 
 - `workflows/ci.yml`: chạy cho Pull Request
 - `workflows/deploy.yml`: build rồi deploy dev, stg, prd

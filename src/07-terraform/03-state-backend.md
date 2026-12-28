@@ -102,7 +102,7 @@ Module bootstrap dùng state local (file nhỏ, không chứa secret, có thể 
 
 ### Bước 1 — Tạo bucket chứa state
 
-Code đầy đủ: [`examples/terraform/00-bootstrap-backend`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/00-bootstrap-backend).
+Code đầy đủ: [`examples/terraform/00-bootstrap-backend`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/00-bootstrap-backend).
 
 Phần quan trọng:
 

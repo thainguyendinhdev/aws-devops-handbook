@@ -40,7 +40,7 @@ Resources: {}       # BẮT BUỘC — phần duy nhất không thể thiếu
 Outputs: {}         # giá trị xuất ra, có thể Export cho stack khác
 ```
 
-Ví dụ rút gọn từ [`examples/cloudformation/vpc-ec2.yaml`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/cloudformation/vpc-ec2.yaml):
+Ví dụ rút gọn từ [`examples/cloudformation/vpc-ec2.yaml`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/cloudformation/vpc-ec2.yaml):
 
 ```yaml
 Parameters:
@@ -280,7 +280,7 @@ sequenceDiagram
     Note over CFN,EC2: Không có tín hiệu trong 10 phút / tín hiệu lỗi → rollback
 ```
 
-Trích đoạn ([file đầy đủ](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/cloudformation/vpc-ec2.yaml)):
+Trích đoạn ([file đầy đủ](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/cloudformation/vpc-ec2.yaml)):
 
 ```yaml
   WebInstance:
@@ -487,7 +487,7 @@ aws ec2 revoke-security-group-ingress --group-id $SG --protocol tcp --port 22 --
 
 ### Lab 3 — ECS Fargate bằng CloudFormation
 
-Template [`ecs-fargate.yaml`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/cloudformation/ecs-fargate.yaml) dùng lại VPC từ Lab 1 thông qua output, chạy app mẫu đã push lên ECR (xem [ECR](../06-ecs/02-ecr.md)):
+Template [`ecs-fargate.yaml`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/cloudformation/ecs-fargate.yaml) dùng lại VPC từ Lab 1 thông qua output, chạy app mẫu đã push lên ECR (xem [ECR](../06-ecs/02-ecr.md)):
 
 ```bash
 VPC=$(aws cloudformation describe-stacks --stack-name demo-dev-network \
@@ -521,7 +521,7 @@ Phần đáng chú ý trong template:
 
 ### Lab 4 — Cùng kiến trúc bằng CDK (TypeScript)
 
-Code đầy đủ ở [`examples/cdk`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/cdk). Phần chính `lib/web-stack.ts`:
+Code đầy đủ ở [`examples/cdk`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/cdk). Phần chính `lib/web-stack.ts`:
 
 ```typescript
 export class WebStack extends cdk.Stack {

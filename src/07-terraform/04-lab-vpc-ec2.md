@@ -1,8 +1,8 @@
 # Lab: VPC + EC2 bằng Terraform
 
 > **Mục tiêu:**
-> - Phần A: dựng 1 EC2 chạy web trong default VPC ([`01-ec2-basic`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/01-ec2-basic))
-> - Phần B: tự dựng VPC 2 AZ + ALB + Auto Scaling Group ([`02-vpc-ec2`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/02-vpc-ec2))
+> - Phần A: dựng 1 EC2 chạy web trong default VPC ([`01-ec2-basic`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/01-ec2-basic))
+> - Phần B: tự dựng VPC 2 AZ + ALB + Auto Scaling Group ([`02-vpc-ec2`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/02-vpc-ec2))
 > - Đọc hiểu output `plan`, thử thay đổi và quan sát Terraform xử lý
 >
 > **Liên quan chứng chỉ:** Terraform Associate; SAA-C03 / SOA (VPC, ALB, ASG)
@@ -11,7 +11,7 @@
 Chuẩn bị: đã làm chương [State & remote backend](03-state-backend.md) (có bucket state, tuỳ chọn) và `aws sts get-caller-identity` chạy được.
 
 ```bash
-git clone https://github.com/thaind2025/aws-devops-handbook.git
+git clone https://github.com/thainguyendinhdev/aws-devops-handbook.git
 cd aws-devops-handbook/examples/terraform
 ```
 

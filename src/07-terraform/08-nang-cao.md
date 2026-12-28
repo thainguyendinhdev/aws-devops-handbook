@@ -304,7 +304,7 @@ ephemeral "aws_secretsmanager_secret_version" "api_key" {
 
 ### 8. `terraform test` (Terraform ≥ 1.6)
 
-File `*.tftest.hcl` trong thư mục `tests/` của module — bản đầy đủ: [`modules/network/tests/network.tftest.hcl`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/terraform/03-ecs-fargate/modules/network/tests/network.tftest.hcl) (rút gọn bên dưới):
+File `*.tftest.hcl` trong thư mục `tests/` của module — bản đầy đủ: [`modules/network/tests/network.tftest.hcl`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/terraform/03-ecs-fargate/modules/network/tests/network.tftest.hcl) (rút gọn bên dưới):
 
 ```hcl
 # modules/network/tests/network.tftest.hcl

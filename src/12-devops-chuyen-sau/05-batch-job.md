@@ -315,7 +315,7 @@ aws scheduler update-schedule ... --state DISABLED   # tạm dừng (update cầ
 
 ### 4. Terraform: schedule + IAM + DLQ + cảnh báo lỗi
 
-Code đầy đủ: [`examples/batch`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/batch). Thiết kế:
+Code đầy đủ: [`examples/batch`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/batch). Thiết kế:
 
 - **Task definition riêng cho job** (`family = demo-dev-nightly-report`), cùng image với app, `command` cố định → schedule không cần override, dễ chạy tay, quyền tách khỏi web.
 - Scheduler trỏ vào `arn_without_revision` → mỗi lần chạy dùng **revision mới nhất** (CI deploy image mới cho job bằng cách đăng ký revision mới).

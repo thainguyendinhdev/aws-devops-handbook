@@ -178,7 +178,7 @@ sequenceDiagram
 | [05 — CI/CD chuẩn cho monorepo](05-cicd.md) | Path filter, test, build, migration, deploy, duyệt prd, rollback | [Pipeline ECS](../08-cicd/02-pipeline-ecs.md) |
 | [06 — Go-live, vận hành & chi phí](06-go-live.md) | Checklist go-live, alarm, backup, tối ưu chi phí | [CloudWatch](../09-van-hanh-bao-mat/01-cloudwatch.md), [DR](../09-van-hanh-bao-mat/05-backup-dr.md) |
 
-Khung code (Dockerfile, nginx, docker compose, task definition) nằm ở [`examples/fullstack`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/fullstack).
+Khung code (Dockerfile, nginx, docker compose, task definition) nằm ở [`examples/fullstack`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/fullstack).
 
 ## Ghi nhớ cho kỳ thi
 

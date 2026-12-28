@@ -2,7 +2,7 @@
 
 > **Mục tiêu:**
 > - Dựng hạ tầng gần production cho web app: VPC, ALB, ECS Fargate, RDS PostgreSQL, ECR, Secrets Manager, CloudWatch Logs, Auto Scaling
-> - Hiểu từng module trong [`examples/terraform/03-ecs-fargate`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/03-ecs-fargate)
+> - Hiểu từng module trong [`examples/terraform/03-ecs-fargate`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/03-ecs-fargate)
 > - Push image đầu tiên, kiểm tra, debug bằng ECS Exec, deploy phiên bản mới, dọn dẹp
 >
 > **Liên quan chứng chỉ:** SAA-C03, DVA-C02, DOP-C02 (ECS, ALB, RDS, Secrets Manager); Terraform Associate

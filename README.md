@@ -18,7 +18,7 @@ flowchart LR
 | Cách đọc | Lệnh / link |
 |---|---|
 | Trên GitHub | Mở [`src/SUMMARY.md`](src/SUMMARY.md) rồi bấm vào từng chương |
-| Bản web (GitHub Pages) | `https://thaind2025.github.io/aws-devops-handbook/` (sau khi bật Pages) |
+| Bản web (GitHub Pages) | `https://thainguyendinhdev.github.io/aws-devops-handbook/` (sau khi bật Pages) |
 | Chạy local | `brew install mdbook mdbook-mermaid && mdbook-mermaid install . && mdbook serve --open` |
 
 ## Nội dung
@@ -69,4 +69,5 @@ Xem [CONTRIBUTING.md](CONTRIBUTING.md) cho quy ước viết, và [CHANGELOG.md]
 
 ## License
 
-Nội dung: CC BY-SA 4.0 · Code mẫu: MIT — xem [LICENSE](LICENSE).
+- Nội dung sách (`src/`): [CC BY-SA 4.0](LICENSE)
+- Code mẫu (`examples/`): [MIT](examples/LICENSE)

@@ -1,6 +1,6 @@
 [book]
 title = "AWS DevOps Handbook — Từ cơ bản đến nâng cao"
-authors = ["thaind2025"]
+authors = ["thainguyendinhdev"]
 language = "vi"
 src = "src"
 
@@ -12,8 +12,8 @@ command = "mdbook-mermaid"
 
 [output.html]
 additional-js = ["mermaid.min.js", "mermaid-init.js"]
-git-repository-url = "https://github.com/thaind2025/aws-devops-handbook"
-edit-url-template = "https://github.com/thaind2025/aws-devops-handbook/edit/main/{path}"
+git-repository-url = "https://github.com/thainguyendinhdev/aws-devops-handbook"
+edit-url-template = "https://github.com/thainguyendinhdev/aws-devops-handbook/edit/main/{path}"
 
 [output.html.search]
 enable = true

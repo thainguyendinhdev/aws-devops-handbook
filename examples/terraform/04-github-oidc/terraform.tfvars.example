@@ -1,4 +1,4 @@
-github_owner = "thaind2025"
+github_owner = "thainguyendinhdev"
 github_repo  = "demo-web"
 
 # Account đã có OIDC provider cho GitHub thì đặt false

@@ -9,7 +9,7 @@
 > **Liên quan chứng chỉ:** DVA, DOP, SAA
 > **Chi phí lab:** Build local miễn phí; push ECR ~0.10 USD/GB/tháng (cập nhật: 12/2026)
 
-Nền tảng Docker và ECS ở [Docker](../06-ecs/01-docker.md), [ECR](../06-ecs/02-ecr.md), [ECS: cluster, task, service](../06-ecs/03-ecs-khai-niem.md). File đầy đủ của chương nằm ở [`examples/fullstack`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/fullstack).
+Nền tảng Docker và ECS ở [Docker](../06-ecs/01-docker.md), [ECR](../06-ecs/02-ecr.md), [ECS: cluster, task, service](../06-ecs/03-ecs-khai-niem.md). File đầy đủ của chương nằm ở [`examples/fullstack`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/fullstack).
 
 ## Nguyên tắc chung: 12-factor rút gọn
 
@@ -66,7 +66,7 @@ Với network mode `awsvpc`, mọi container trong task dùng chung network name
 
 ### Dockerfile php-fpm
 
-Rút gọn từ [`backend/docker/php/Dockerfile`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/fullstack/backend/docker/php/Dockerfile):
+Rút gọn từ [`backend/docker/php/Dockerfile`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/fullstack/backend/docker/php/Dockerfile):
 
 ```dockerfile
 FROM composer:2 AS vendor
@@ -107,7 +107,7 @@ CMD ["php-fpm", "-F"]
 
 ### nginx trước php-fpm
 
-[`backend/docker/nginx/default.conf`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/fullstack/backend/docker/nginx/default.conf):
+[`backend/docker/nginx/default.conf`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/fullstack/backend/docker/nginx/default.conf):
 
 ```nginx
 server {
@@ -135,7 +135,7 @@ server {
 
 ### Task definition 2 container
 
-Trích từ [`ecs/api-taskdef.json`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/fullstack/ecs/api-taskdef.json):
+Trích từ [`ecs/api-taskdef.json`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/fullstack/ecs/api-taskdef.json):
 
 ```json
 {
@@ -263,7 +263,7 @@ module.exports = {
 };
 ```
 
-[`frontend/Dockerfile`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/fullstack/frontend/Dockerfile):
+[`frontend/Dockerfile`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/fullstack/frontend/Dockerfile):
 
 ```dockerfile
 FROM node:22-alpine AS deps

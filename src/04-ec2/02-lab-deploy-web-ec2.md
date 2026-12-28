@@ -2,7 +2,7 @@
 
 > **Mục tiêu:**
 > - Tự tay launch một EC2 Amazon Linux 2023 và cấu hình Security Group đúng
-> - Cài Node.js 22, chạy app mẫu [`examples/app`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/app) bằng **systemd**
+> - Cài Node.js 22, chạy app mẫu [`examples/app`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/app) bằng **systemd**
 > - Đặt **Nginx** làm reverse proxy, (tuỳ chọn) bật HTTPS bằng **Let's Encrypt**
 > - Làm lại toàn bộ bằng AWS CLI
 >
@@ -127,7 +127,7 @@ sudo useradd --system --create-home --home-dir /opt/demo-web --shell /sbin/nolog
 
 ```bash
 cd /tmp
-git clone --depth 1 --filter=blob:none --sparse https://github.com/thaind2025/aws-devops-handbook.git
+git clone --depth 1 --filter=blob:none --sparse https://github.com/thainguyendinhdev/aws-devops-handbook.git
 cd aws-devops-handbook && git sparse-checkout set examples/app
 sudo cp -r examples/app/. /opt/demo-web/
 ```

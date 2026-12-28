@@ -61,11 +61,11 @@ flowchart TD
 
 ### Bước 1 — Tạo 2 role plan/apply
 
-Bật phần tuỳ chọn trong [`examples/terraform/04-github-oidc`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/04-github-oidc):
+Bật phần tuỳ chọn trong [`examples/terraform/04-github-oidc`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/04-github-oidc):
 
 ```hcl
 # terraform.tfvars
-github_owner           = "thaind2025"
+github_owner           = "thainguyendinhdev"
 github_repo            = "demo-infra"
 create_terraform_roles = true
 tf_state_bucket        = "demo-tfstate-123456789012"   # bucket từ 00-bootstrap-backend
@@ -100,7 +100,7 @@ Trust policy của hai role khác nhau ở `sub`:
 cp examples/cicd/terraform.yml .github/workflows/terraform.yml
 ```
 
-Toàn bộ file: [`examples/cicd/terraform.yml`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/cicd/terraform.yml). Các điểm chính:
+Toàn bộ file: [`examples/cicd/terraform.yml`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/cicd/terraform.yml). Các điểm chính:
 
 **Lint**
 

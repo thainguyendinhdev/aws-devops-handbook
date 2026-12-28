@@ -95,7 +95,7 @@ cache:
   paths: ["/root/.npm/**/*"]
 ```
 
-File đầy đủ dùng trong lab: [`examples/codepipeline/buildspec.yml`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/codepipeline/buildspec.yml).
+File đầy đủ dùng trong lab: [`examples/codepipeline/buildspec.yml`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/codepipeline/buildspec.yml).
 
 | Cấu hình project | Cần biết |
 |---|---|
@@ -157,7 +157,7 @@ flowchart LR
 
 Ô xám do CodeDeploy tự làm, không gắn script được. Khi có load balancer thêm `BeforeBlockTraffic` / `BlockTraffic` / `AfterBlockTraffic` ở đầu và `BeforeAllowTraffic` / `AllowTraffic` / `AfterAllowTraffic` ở cuối.
 
-[`examples/codepipeline/appspec-ec2.yml`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/codepipeline/appspec-ec2.yml):
+[`examples/codepipeline/appspec-ec2.yml`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/codepipeline/appspec-ec2.yml):
 
 ```yaml
 version: 0.0
@@ -327,7 +327,7 @@ Console: **CodePipeline → Create pipeline → Build custom pipeline**:
 6. **Edit** pipeline → thêm stage `ApprovePrd` (action *Manual approval*, SNS topic) và `DeployPrd` (ECS, `demo-prd-cluster` / `demo-prd-web`).
 7. Với mỗi stage Deploy: **Edit stage → Configure automatic rollback on stage failure**.
 
-Hoặc tạo từ file định nghĩa [`examples/codepipeline/pipeline.json`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/codepipeline/pipeline.json) (thay `<ACCOUNT_ID>`, `<CONNECTION_ID>`, `<GITHUB_OWNER>`):
+Hoặc tạo từ file định nghĩa [`examples/codepipeline/pipeline.json`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/codepipeline/pipeline.json) (thay `<ACCOUNT_ID>`, `<CONNECTION_ID>`, `<GITHUB_OWNER>`):
 
 ```bash
 aws s3 mb s3://demo-pipeline-artifacts-${ACCOUNT}

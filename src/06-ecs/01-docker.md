@@ -70,7 +70,7 @@ docker run --rm hello-world
 
 ### Dockerfile của app mẫu
 
-File đầy đủ: [`examples/app/Dockerfile`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/app/Dockerfile)
+File đầy đủ: [`examples/app/Dockerfile`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/app/Dockerfile)
 
 ```dockerfile
 # syntax=docker/dockerfile:1

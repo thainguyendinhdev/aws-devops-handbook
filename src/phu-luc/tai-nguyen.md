@@ -103,4 +103,4 @@
 
 - [AWS Certification](https://aws.amazon.com/certification/) — trang gốc, mỗi đề có mục "Exam guide" và thông báo version mới
 - [AWS Training and Certification Blog](https://aws.amazon.com/blogs/training-and-certification/) — mỗi tháng có bài "Certification updates"
-- Khi phát hiện thông tin cũ trong sách, sửa và ghi vào [CHANGELOG](https://github.com/thaind2025/aws-devops-handbook/blob/main/CHANGELOG.md).
+- Khi phát hiện thông tin cũ trong sách, sửa và ghi vào [CHANGELOG](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/CHANGELOG.md).

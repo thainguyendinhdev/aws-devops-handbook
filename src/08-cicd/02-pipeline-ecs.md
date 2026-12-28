@@ -29,7 +29,7 @@
 
 ### Ai quản lý cái gì: Terraform hay CI?
 
-Module [`ecs-service`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/03-ecs-fargate/modules/ecs-service) đã có sẵn:
+Module [`ecs-service`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/03-ecs-fargate/modules/ecs-service) đã có sẵn:
 
 ```hcl
 resource "aws_ecs_service" "this" {
@@ -94,7 +94,7 @@ sequenceDiagram
 
 ### Bước 0 — Điều kiện
 
-- Đã dựng hạ tầng bằng [`examples/terraform/03-ecs-fargate`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/terraform/03-ecs-fargate) cho env `dev` (và `prd` nếu muốn thử gate). Ghi lại các output:
+- Đã dựng hạ tầng bằng [`examples/terraform/03-ecs-fargate`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/terraform/03-ecs-fargate) cho env `dev` (và `prd` nếu muốn thử gate). Ghi lại các output:
 
 ```bash
 terraform output
@@ -123,7 +123,7 @@ terraform apply                              # 3. tạo phần còn lại (ECS s
   ECR được tạo với `image_tag_mutability = "IMMUTABLE"`: **không push lại cùng tag** (`latest`, `v1`) được. Từ đây mọi image do CI build đều mang tag = git SHA.
 
 - Đã tạo role `demo-github-actions` ở [chương 8.1](01-github-actions-oidc.md).
-- Có một repo GitHub chứa app (copy [`examples/app`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/app) vào repo mới, hoặc dùng luôn repo ebook với `APP_DIR=examples/app`).
+- Có một repo GitHub chứa app (copy [`examples/app`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/app) vào repo mới, hoặc dùng luôn repo ebook với `APP_DIR=examples/app`).
 
 ### Bước 1 — Tạo GitHub Environments
 
@@ -134,7 +134,7 @@ terraform apply                              # 3. tạo phần còn lại (ECS s
 | `dev` | Không cần reviewer |
 | `prd` | ✅ **Required reviewers**: chọn bạn (hoặc team lead)<br/>✅ **Prevent self-review** (khi có ≥2 người)<br/>**Deployment branches and tags:** *Selected branches* → `main` |
 
-Rồi khai báo **Environment variables** cho từng environment (`ECS_CLUSTER`, `ECS_SERVICE`, `TASK_DEFINITION_FAMILY`, `APP_URL`) và **Repository variables** (`AWS_REGION`, `AWS_ROLE_ARN`, `ECR_REPOSITORY`, `CONTAINER_NAME`, `APP_DIR`). Bảng đầy đủ: [`examples/cicd/README.md`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/cicd/README.md).
+Rồi khai báo **Environment variables** cho từng environment (`ECS_CLUSTER`, `ECS_SERVICE`, `TASK_DEFINITION_FAMILY`, `APP_URL`) và **Repository variables** (`AWS_REGION`, `AWS_ROLE_ARN`, `ECR_REPOSITORY`, `CONTAINER_NAME`, `APP_DIR`). Bảng đầy đủ: [`examples/cicd/README.md`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/cicd/README.md).
 
 > 💡 **Mẹo:** Dev và prd nên ở **2 AWS account khác nhau** ([chương 10.2](../10-nang-cao/02-multi-account.md)). Khi đó `AWS_ROLE_ARN` đặt ở mức *environment* thay vì repository, mỗi account có role riêng, và image được copy sang ECR của prd (hoặc ECR prd cho phép account dev pull qua repository policy).
 
@@ -283,7 +283,7 @@ jobs:
 | `deploy-task-definition` | `RegisterTaskDefinition` → `UpdateService` → poll tới steady state. Quá 15 phút = fail |
 | Smoke test | `curl /health` qua `APP_URL` — phát hiện lỗi mà health check ALB không bắt được (ví dụ sai routing) |
 
-Toàn bộ file: [`examples/cicd/deploy-ecs.yml`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/cicd/deploy-ecs.yml), [`examples/cicd/deploy-ecs-reusable.yml`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/cicd/deploy-ecs-reusable.yml).
+Toàn bộ file: [`examples/cicd/deploy-ecs.yml`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/cicd/deploy-ecs.yml), [`examples/cicd/deploy-ecs-reusable.yml`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/cicd/deploy-ecs-reusable.yml).
 
 ### Bước 4 — Lưới an toàn phía ECS (đã có trong module)
 
@@ -310,7 +310,7 @@ resource "aws_ecr_repository" "this" {
 }
 ```
 
-Kiểm tra lại trong code module của bạn nếu đã chỉnh sửa (giá trị chính xác xem [`modules/ecs-service/main.tf`](https://github.com/thaind2025/aws-devops-handbook/blob/main/examples/terraform/03-ecs-fargate/modules/ecs-service/main.tf)).
+Kiểm tra lại trong code module của bạn nếu đã chỉnh sửa (giá trị chính xác xem [`modules/ecs-service/main.tf`](https://github.com/thainguyendinhdev/aws-devops-handbook/blob/main/examples/terraform/03-ecs-fargate/modules/ecs-service/main.tf)).
 
 ## Kiểm tra kết quả
 

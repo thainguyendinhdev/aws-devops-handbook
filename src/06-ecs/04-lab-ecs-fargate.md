@@ -1,7 +1,7 @@
 # Lab: Deploy web lên ECS Fargate (Console)
 
 > **Mục tiêu:**
-> - Deploy app mẫu [`examples/app`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/app) lên **ECS Fargate** sau **ALB**, 2 task ở 2 AZ
+> - Deploy app mẫu [`examples/app`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/app) lên **ECS Fargate** sau **ALB**, 2 task ở 2 AZ
 > - Viết task definition đầy đủ: health check, log, env, role
 > - Thực hiện **rolling deploy** phiên bản mới và **rollback**
 > - Làm lại toàn bộ bằng AWS CLI

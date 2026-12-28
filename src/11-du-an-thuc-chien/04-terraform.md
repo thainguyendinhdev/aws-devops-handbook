@@ -9,7 +9,7 @@
 > **Liên quan chứng chỉ:** SAA, DOP, Terraform Associate
 > **Chi phí lab:** dev ≈ 6–9 USD/ngày (OpenSearch + RDS + Valkey + ALB). stg ≈ 300–450 USD/tháng, prd ≈ 900–1.500 USD/tháng (cập nhật: 12/2026)
 
-Code đầy đủ: [`examples/fullstack/infra`](https://github.com/thaind2025/aws-devops-handbook/tree/main/examples/fullstack/infra). Chương này giải thích **vì sao** code được tổ chức như vậy và trích những đoạn quan trọng. Phần cú pháp HCL cơ bản xem lại [Phần VII](../07-terraform/01-gioi-thieu.md).
+Code đầy đủ: [`examples/fullstack/infra`](https://github.com/thainguyendinhdev/aws-devops-handbook/tree/main/examples/fullstack/infra). Chương này giải thích **vì sao** code được tổ chức như vậy và trích những đoạn quan trọng. Phần cú pháp HCL cơ bản xem lại [Phần VII](../07-terraform/01-gioi-thieu.md).
 
 ## Nguyên tắc chung (mọi stack)
 
