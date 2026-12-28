@@ -1,0 +1,53 @@
+#!/bin/bash
+# Chạy 1 lần khi instance khởi động lần đầu (log: /var/log/cloud-init-output.log)
+set -euxo pipefail
+
+dnf install -y nodejs nginx
+
+mkdir -p /opt/app
+cat > /opt/app/server.js <<'JS'
+const http = require("http");
+const os = require("os");
+const port = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  if (req.url === "/health") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ status: "ok" }));
+  }
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+  res.end(`<h1>Hello from EC2 (ASG)</h1><p>host: $${os.hostname()}</p><p>env: $${process.env.APP_ENV}</p>`);
+}).listen(port, () => console.log("listening on " + port));
+JS
+
+cat > /etc/systemd/system/demo-app.service <<'UNIT'
+[Unit]
+Description=Demo Node.js app
+After=network.target
+
+[Service]
+Environment=PORT=3000
+Environment=APP_ENV=${app_env}
+ExecStart=/usr/bin/node /opt/app/server.js
+Restart=always
+User=nobody
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+# Nginx reverse proxy :80 -> :3000
+cat > /etc/nginx/conf.d/demo-app.conf <<'NGINX'
+server {
+  listen 80 default_server;
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+}
+NGINX
+# Bỏ server mặc định của nginx để server ở trên nhận request
+sed -i 's/listen       80;/listen 8081;/; s/listen       \[::\]:80;/listen [::]:8081;/' /etc/nginx/nginx.conf
+
+systemctl daemon-reload
+systemctl enable --now demo-app nginx

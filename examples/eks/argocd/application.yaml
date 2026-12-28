@@ -1,0 +1,37 @@
+# Argo CD Application: đồng bộ Helm chart demo-web từ GitOps repo vào cluster
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-web-prd
+  namespace: argocd
+  finalizers:
+    # Xoá Application → xoá luôn tài nguyên nó đã tạo (Ingress → ALB)
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: demo
+  source:
+    repoURL: https://github.com/<OWNER>/<GITOPS_REPO>.git
+    targetRevision: main
+    path: charts/demo-web
+    helm:
+      valueFiles:
+        - values-prd.yaml
+      # CI ghi đè tag ở file này (hoặc sửa values-prd.yaml) rồi commit → Argo CD tự sync
+      parameters:
+        - name: image.tag
+          value: "abc1234"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    automated:
+      prune: true    # xoá tài nguyên không còn trong Git
+      selfHeal: true # ai sửa tay bằng kubectl sẽ bị đưa về đúng trạng thái Git
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

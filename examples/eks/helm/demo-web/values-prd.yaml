@@ -1,0 +1,20 @@
+env:
+  APP_ENV: production
+
+existingSecret: demo-web-secret
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+
+ingress:
+  host: app.example.com
+  certificateArn: arn:aws:acm:ap-northeast-1:<ACCOUNT_ID>:certificate/<id>

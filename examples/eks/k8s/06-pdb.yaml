@@ -1,0 +1,11 @@
+# Khi drain node (upgrade, Karpenter consolidation) luôn giữ ít nhất 1 Pod chạy
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: demo-web
+  namespace: demo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: demo-web

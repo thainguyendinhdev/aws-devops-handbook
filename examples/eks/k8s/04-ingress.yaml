@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo-web
+  namespace: demo
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    # ip: ALB gửi thẳng tới IP của Pod (VPC CNI), không qua NodePort
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    # HTTPS: bỏ comment 2 dòng dưới và dòng listen-ports HTTPS, thay ARN chứng chỉ ACM
+    # alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    # alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-northeast-1:<ACCOUNT_ID>:certificate/<id>
+    # alb.ingress.kubernetes.io/ssl-redirect: "443"
+    # Nhiều Ingress dùng chung 1 ALB
+    alb.ingress.kubernetes.io/group.name: demo
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: demo-web
+                port:
+                  name: http

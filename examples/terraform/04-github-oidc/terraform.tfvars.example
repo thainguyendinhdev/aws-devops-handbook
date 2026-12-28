@@ -1,0 +1,9 @@
+github_owner = "thaind2025"
+github_repo  = "demo-web"
+
+# Account đã có OIDC provider cho GitHub thì đặt false
+create_oidc_provider = true
+
+# Bật nếu muốn chạy Terraform trong GitHub Actions (chương 8.3)
+create_terraform_roles = false
+tf_state_bucket        = "demo-tfstate-123456789012"

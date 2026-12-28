@@ -1,0 +1,88 @@
+# Reusable workflow: deploy một image tag lên ECS của một environment.
+# Copy vào .github/workflows/deploy-ecs-reusable.yml (cùng thư mục với deploy-ecs.yml).
+name: Deploy ECS (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      image_tag:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.APP_URL }}
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY || 'demo-web' }}
+      CONTAINER_NAME: ${{ vars.CONTAINER_NAME || 'web' }}
+    steps:
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Check image exists
+        run: |
+          aws ecr describe-images \
+            --repository-name "$ECR_REPOSITORY" \
+            --image-ids imageTag="${{ inputs.image_tag }}" >/dev/null
+
+      # Lấy task definition đang chạy (do Terraform tạo) làm khuôn,
+      # chỉ thay image → các cấu hình khác (CPU, env, secrets, role) giữ nguyên.
+      - name: Download current task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition "${{ vars.TASK_DEFINITION_FAMILY }}" \
+            --query taskDefinition > task-definition.json
+
+      - name: Render new image into task definition
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ inputs.image_tag }}
+          environment-variables: |
+            APP_VERSION=${{ inputs.image_tag }}
+
+      - name: Deploy to ECS service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: ${{ vars.ECS_CLUSTER }}
+          service: ${{ vars.ECS_SERVICE }}
+          wait-for-service-stability: true
+          wait-for-minutes: 15
+
+      - name: Smoke test
+        if: ${{ vars.APP_URL != '' }}
+        run: |
+          for _ in $(seq 1 10); do
+            if curl -fsS "${{ vars.APP_URL }}/health"; then exit 0; fi
+            sleep 6
+          done
+          echo "Health check failed"; exit 1
+
+      - name: Summary
+        run: |
+          {
+            echo "### 🚀 Deployed to \`${{ inputs.environment }}\`"
+            echo "- Image tag: \`${{ inputs.image_tag }}\`"
+            echo "- Cluster / Service: \`${{ vars.ECS_CLUSTER }}\` / \`${{ vars.ECS_SERVICE }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

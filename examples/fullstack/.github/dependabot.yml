@@ -1,0 +1,28 @@
+# Tự mở PR cập nhật dependency mỗi tuần (gom nhóm để đỡ ồn)
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: composer
+    directory: /backend
+    schedule: { interval: weekly }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories: [/frontend, /backend/docker/php, /backend/docker/nginx]
+    schedule: { interval: weekly }
+
+  - package-ecosystem: terraform
+    directories: [/infra/envs/dev, /infra/envs/stg, /infra/envs/prd]
+    schedule: { interval: weekly }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

@@ -1,0 +1,184 @@
+# Reusable: deploy 1 tag lên 1 môi trường.
+# Thứ tự: đăng ký revision mới (4 family) -> migrate bằng task one-off -> cập nhật 4 service -> kiểm tra -> smoke test.
+name: Deploy environment (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      run_migration:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.APP_URL }}
+    concurrency:
+      group: deploy-${{ inputs.environment }} # mỗi môi trường chỉ 1 deploy tại một thời điểm
+      cancel-in-progress: false
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+      PREFIX: ${{ vars.PROJECT || 'demo' }}-${{ inputs.environment }}
+      CLUSTER: ${{ vars.ECS_CLUSTER }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Kiểm tra image đã tồn tại
+        env:
+          PROJECT: ${{ vars.PROJECT || 'demo' }}
+        run: |
+          aws ecr describe-images --repository-name "$PROJECT-api-php"   --image-ids imageTag="$TAG" >/dev/null
+          aws ecr describe-images --repository-name "$PROJECT-api-nginx" --image-ids imageTag="$TAG" >/dev/null
+          aws ecr describe-images --repository-name "$PROJECT-fe"        --image-ids imageTag="$TAG-${{ inputs.environment }}" >/dev/null
+
+      # Lấy revision mới nhất (Terraform tạo) làm khuôn, CHỈ thay image.
+      # CPU/memory/env/secrets/role giữ nguyên như Terraform khai báo.
+      - name: Đăng ký task definition mới
+        id: td
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          PROJECT: ${{ vars.PROJECT || 'demo' }}
+        run: |
+          PHP="$REGISTRY/$PROJECT-api-php:$TAG"
+          NGINX="$REGISTRY/$PROJECT-api-nginx:$TAG"
+          FE="$REGISTRY/$PROJECT-fe:$TAG-${{ inputs.environment }}"
+
+          register() { # register <family> <container>=<image> ...
+            local family=$1; shift
+            aws ecs describe-task-definition --task-definition "$family" --query taskDefinition > td.json
+            for pair in "$@"; do
+              jq --arg c "${pair%%=*}" --arg img "${pair#*=}" \
+                '(.containerDefinitions[] | select(.name == $c) | .image) = $img' td.json > td.tmp && mv td.tmp td.json
+            done
+            # Bỏ các field chỉ-đọc mà describe trả về nhưng register không nhận
+            jq '{family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, volumes,
+                 placementConstraints, requiresCompatibilities, cpu, memory, runtimePlatform}
+                | with_entries(select(.value != null))' td.json > td-register.json
+            aws ecs register-task-definition --cli-input-json file://td-register.json \
+              --query taskDefinition.taskDefinitionArn --output text
+          }
+
+          {
+            echo "api=$(register "$PREFIX-api" nginx="$NGINX" php="$PHP")"
+            echo "oneoff=$(register "$PREFIX-api-oneoff" php="$PHP")"
+            echo "worker=$(register "$PREFIX-worker" php="$PHP")"
+            echo "scheduler=$(register "$PREFIX-scheduler" php="$PHP")"
+            echo "fe=$(register "$PREFIX-fe" fe="$FE")"
+          } >> "$GITHUB_OUTPUT"
+
+      # Migrate TRƯỚC khi đổi code -> migration phải tương thích ngược (expand/contract)
+      - name: Migrate database
+        if: inputs.run_migration
+        env:
+          ONEOFF_ARN: ${{ steps.td.outputs.oneoff }}
+          SUBNETS: ${{ vars.MIGRATION_SUBNETS }}
+          SG: ${{ vars.MIGRATION_SECURITY_GROUP }}
+          PUBLIC_IP: ${{ vars.MIGRATION_PUBLIC_IP || 'DISABLED' }}
+        run: |
+          TASK_ARN=$(aws ecs run-task \
+            --cluster "$CLUSTER" \
+            --task-definition "$ONEOFF_ARN" \
+            --launch-type FARGATE \
+            --network-configuration "awsvpcConfiguration={subnets=[$SUBNETS],securityGroups=[$SG],assignPublicIp=$PUBLIC_IP}" \
+            --overrides '{"containerOverrides":[{"name":"php","command":["php","artisan","migrate","--force"]}]}' \
+            --started-by "gha-$GITHUB_RUN_ID" \
+            --query 'tasks[0].taskArn' --output text)
+          echo "Migration task: $TASK_ARN"
+
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$TASK_ARN"
+
+          EXIT=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$TASK_ARN" \
+            --query 'tasks[0].containers[0].exitCode' --output text)
+          REASON=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$TASK_ARN" \
+            --query 'tasks[0].stoppedReason' --output text)
+
+          echo "::group::Migration log"
+          aws logs get-log-events \
+            --log-group-name "/ecs/$PREFIX-api-oneoff" \
+            --log-stream-name "php/php/${TASK_ARN##*/}" \
+            --query 'events[].message' --output text || true
+          echo "::endgroup::"
+
+          if [ "$EXIT" != "0" ]; then
+            echo "::error::Migration thất bại (exitCode=$EXIT, reason=$REASON). Service chưa bị đổi."
+            exit 1
+          fi
+
+      - name: Cập nhật service
+        run: |
+          aws ecs update-service --cluster "$CLUSTER" --service "$PREFIX-api"       --task-definition "${{ steps.td.outputs.api }}"       >/dev/null
+          aws ecs update-service --cluster "$CLUSTER" --service "$PREFIX-worker"    --task-definition "${{ steps.td.outputs.worker }}"    >/dev/null
+          aws ecs update-service --cluster "$CLUSTER" --service "$PREFIX-scheduler" --task-definition "${{ steps.td.outputs.scheduler }}" >/dev/null
+          aws ecs update-service --cluster "$CLUSTER" --service "$PREFIX-fe"        --task-definition "${{ steps.td.outputs.fe }}"        >/dev/null
+
+      - name: Chờ service ổn định
+        run: |
+          aws ecs wait services-stable --cluster "$CLUSTER" \
+            --services "$PREFIX-api" "$PREFIX-worker" "$PREFIX-scheduler" "$PREFIX-fe"
+
+      # Circuit breaker có thể đã tự ROLLBACK về revision cũ -> "stable" nhưng không phải bản mới.
+      - name: Xác nhận đang chạy đúng revision mới
+        run: |
+          # shellcheck disable=SC2016 # backtick là cú pháp JMESPath, không phải shell
+          check() {
+            local svc=$1 want=$2
+            read -r got state < <(aws ecs describe-services --cluster "$CLUSTER" --services "$svc" \
+              --query 'services[0].deployments[?status==`PRIMARY`] | [0].[taskDefinition, rolloutState]' --output text)
+            if [ "$got" != "$want" ] || [ "$state" != "COMPLETED" ]; then
+              echo "::error::$svc đang chạy $got ($state), mong đợi $want"; return 1
+            fi
+            echo "✅ $svc -> ${want##*/}"
+          }
+          check "$PREFIX-api"       "${{ steps.td.outputs.api }}"
+          check "$PREFIX-worker"    "${{ steps.td.outputs.worker }}"
+          check "$PREFIX-scheduler" "${{ steps.td.outputs.scheduler }}"
+          check "$PREFIX-fe"        "${{ steps.td.outputs.fe }}"
+
+      # Chỉ cần khi CloudFront cache HTML (bản FE static export trên S3).
+      # Bản SSR trong sách: HTML không cache, asset /_next/static có hash -> không cần.
+      - name: Invalidate CloudFront
+        if: vars.CLOUDFRONT_INVALIDATE == 'true' && vars.CLOUDFRONT_DISTRIBUTION != ''
+        run: |
+          aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION }}" --paths "/*"
+
+      - name: Smoke test
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          retry() { for _ in $(seq 1 10); do curl -fsS -o /dev/null -w "%{http_code} $1\n" "$1" && return 0; sleep 6; done; return 1; }
+          retry "$API_URL/up"
+          retry "$APP_URL/"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### 🚀 \`${{ inputs.environment }}\` — tag \`$TAG\` (${{ job.status }})"
+            echo "| Service | Task definition |"
+            echo "|---|---|"
+            echo "| api | \`${{ steps.td.outputs.api }}\` |"
+            echo "| worker | \`${{ steps.td.outputs.worker }}\` |"
+            echo "| scheduler | \`${{ steps.td.outputs.scheduler }}\` |"
+            echo "| fe | \`${{ steps.td.outputs.fe }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"

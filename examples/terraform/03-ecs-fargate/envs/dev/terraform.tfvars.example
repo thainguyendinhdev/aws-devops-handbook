@@ -1,0 +1,18 @@
+# cp terraform.tfvars.example terraform.tfvars  rồi sửa theo nhu cầu.
+# Không đặt secret ở đây — mật khẩu DB do RDS tự sinh và lưu trong Secrets Manager.
+
+env     = "dev"
+project = "demo"
+
+# Rẻ nhất: không NAT, task ở public subnet, Fargate Spot
+enable_nat_gateway      = false
+tasks_in_public_subnets = true
+use_fargate_spot        = true
+
+image_tag = "v1"
+
+# Bật HTTPS (cần chứng chỉ ACM ở ap-northeast-1)
+# certificate_arn = "arn:aws:acm:ap-northeast-1:123456789012:certificate/xxxx"
+
+# Tắt RDS nếu chỉ muốn thử ECS
+# enable_rds = false

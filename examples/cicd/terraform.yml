@@ -1,0 +1,186 @@
+# Terraform CI: lint + plan trên Pull Request (comment kết quả), apply khi merge vào main (cần duyệt).
+# Copy vào .github/workflows/terraform.yml của repo hạ tầng.
+name: Terraform
+
+on:
+  pull_request:
+    paths: ["terraform/**", ".github/workflows/terraform.yml"]
+  push:
+    branches: [main]
+    paths: ["terraform/**", ".github/workflows/terraform.yml"]
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write # để comment plan
+
+concurrency:
+  group: terraform-${{ vars.TF_DIR }}
+  cancel-in-progress: false # không bao giờ huỷ giữa chừng khi đang giữ state lock
+
+env:
+  TF_DIR: ${{ vars.TF_DIR || 'terraform/envs/prd' }}
+  TF_VERSION: "1.10.5"
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform validate
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init -backend=false
+          terraform validate -no-color
+
+      - uses: terraform-linters/setup-tflint@v4
+      - name: tflint
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          tflint --init
+          tflint --recursive --format compact
+
+      - name: Trivy (misconfiguration scan)
+        run: |
+          docker run --rm -v "$PWD:/src" aquasec/trivy:latest config \
+            --severity HIGH,CRITICAL --exit-code 1 /src/${{ env.TF_DIR }}
+
+  plan-pr:
+    if: github.event_name == 'pull_request'
+    needs: lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.TF_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }} # role chỉ đọc
+          aws-region: ${{ env.AWS_REGION }}
+
+      - run: terraform init
+      - name: terraform plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -no-color -lock-timeout=5m -detailed-exitcode -out=tfplan > plan.txt 2>&1
+          code=$?
+          set -e
+          cat plan.txt
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          # 0 = không đổi, 2 = có thay đổi, 1 = lỗi
+          [ "$code" -eq 1 ] && exit 1 || exit 0
+
+      - name: Comment plan on PR
+        uses: actions/github-script@v7
+        env:
+          PLAN_FILE: ${{ env.TF_DIR }}/plan.txt
+          EXIT_CODE: ${{ steps.plan.outputs.exitcode }}
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = `<!-- terraform-plan:${process.env.TF_DIR} -->`;
+            let plan = fs.readFileSync(process.env.PLAN_FILE, 'utf8');
+            const summary = (plan.match(/Plan: .*|No changes\..*/) || ['(xem log)'])[0];
+            if (plan.length > 60000) plan = '...(cắt bớt, xem log Actions)...\n' + plan.slice(-60000);
+            const body = `${marker}
+            ### Terraform plan — \`${process.env.TF_DIR}\`
+            **${summary}**
+
+            <details><summary>Chi tiết plan</summary>
+
+            \`\`\`hcl
+            ${plan}
+            \`\`\`
+            </details>
+
+            _Commit ${context.sha.slice(0, 7)} · exit code ${process.env.EXIT_CODE}_`;
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: context.issue.number, per_page: 100,
+            });
+            const old = comments.find(c => c.body.includes(marker));
+            if (old) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            }
+
+  plan-main:
+    if: github.event_name == 'push'
+    needs: lint
+    runs-on: ubuntu-latest
+    outputs:
+      has_changes: ${{ steps.plan.outputs.exitcode == '2' }}
+    defaults:
+      run:
+        working-directory: ${{ env.TF_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - run: terraform init
+      - name: terraform plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -no-color -lock-timeout=5m -detailed-exitcode -out=tfplan > plan.txt 2>&1
+          code=$?
+          set -e
+          cat plan.txt
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          { echo '### Plan sẽ được apply'; echo '```'; tail -c 60000 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" -eq 1 ] && exit 1 || exit 0
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.exitcode == '2'
+        with:
+          name: tfplan
+          path: ${{ env.TF_DIR }}/tfplan
+          retention-days: 3 # file plan có thể chứa giá trị nhạy cảm
+
+  apply:
+    needs: plan-main
+    if: needs.plan-main.outputs.has_changes == 'true'
+    runs-on: ubuntu-latest
+    environment: prd # Required reviewers: người duyệt xem Summary của plan-main rồi Approve
+    defaults:
+      run:
+        working-directory: ${{ env.TF_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.TF_APPLY_ROLE_ARN }} # role ghi, chỉ environment prd assume được
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+          path: ${{ env.TF_DIR }}
+      - run: terraform init
+      - name: terraform apply (đúng plan đã duyệt)
+        run: terraform apply -no-color -lock-timeout=5m tfplan

@@ -1,0 +1,46 @@
+# Giá trị mặc định. Ghi đè theo môi trường bằng values-dev.yaml / values-prd.yaml
+replicaCount: 2
+
+image:
+  repository: <ACCOUNT_ID>.dkr.ecr.ap-northeast-1.amazonaws.com/demo-web
+  tag: "" # để trống → dùng .Chart.AppVersion; CI/GitOps ghi đè bằng git sha
+  pullPolicy: IfNotPresent
+
+containerPort: 3000
+
+env:
+  APP_ENV: dev
+
+# Tên Secret Kubernetes (vd do External Secrets Operator tạo) để nạp vào env. Để trống = không dùng
+existingSecret: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+service:
+  port: 80
+
+ingress:
+  enabled: true
+  className: alb
+  host: "" # vd app.example.com; trống = mọi host
+  groupName: demo
+  certificateArn: "" # ARN ACM → bật HTTPS + redirect
+  annotations: {}
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 60
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+nodeSelector: {}
+tolerations: []

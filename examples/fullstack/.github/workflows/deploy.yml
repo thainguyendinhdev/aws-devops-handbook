@@ -1,0 +1,162 @@
+# Deploy monorepo lên ECS: build 1 lần -> dev (tự động) -> stg (tự động) -> prd (cần duyệt).
+#
+# Tag image:
+#   demo-api-php, demo-api-nginx : <sha12>          (1 image cho mọi môi trường)
+#   demo-fe                      : <sha12>-<env>    (NEXT_PUBLIC_* nướng lúc build -> mỗi env 1 image)
+#
+# Chạy tay (Actions > Deploy > Run workflow): deploy lại / rollback một SHA đã build lên 1 môi trường.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/_deploy-env.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Môi trường"
+        type: choice
+        options: [dev, stg, prd]
+        required: true
+      sha:
+        description: "Git SHA (12 ký tự) đã build trước đó"
+        type: string
+        required: true
+      run_migration:
+        description: "Chạy migrate? (rollback thường để false)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-pipeline-${{ github.ref }}
+  cancel-in-progress: false # không bao giờ huỷ một lần deploy đang chạy dở
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+  PROJECT: ${{ vars.PROJECT || 'demo' }}
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      build: ${{ steps.tag.outputs.build }}
+    steps:
+      - id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.sha }}" >> "$GITHUB_OUTPUT"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ---------------- Build backend: php + nginx (1 lần) ----------------
+  build-backend:
+    needs: meta
+    if: needs.meta.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - repo: api-php
+            file: backend/docker/php/Dockerfile
+          - repo: api-nginx
+            file: backend/docker/nginx/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: ${{ matrix.file }}
+          platforms: linux/amd64 # đổi linux/arm64 nếu task dùng Graviton (cpu_architecture = ARM64)
+          push: true
+          provenance: false
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.PROJECT }}-${{ matrix.repo }}:${{ needs.meta.outputs.tag }}
+          cache-from: type=gha,scope=${{ matrix.repo }}
+          cache-to: type=gha,scope=${{ matrix.repo }},mode=max
+
+  # ---------------- Build frontend: mỗi môi trường 1 image ----------------
+  build-fe:
+    needs: meta
+    if: needs.meta.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - env: dev
+            api_url: ${{ vars.DEV_PUBLIC_API_URL }}
+          - env: stg
+            api_url: ${{ vars.STG_PUBLIC_API_URL }}
+          - env: prd
+            api_url: ${{ vars.PRD_PUBLIC_API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ matrix.api_url }}
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.PROJECT }}-fe:${{ needs.meta.outputs.tag }}-${{ matrix.env }}
+          cache-from: type=gha,scope=fe
+          cache-to: type=gha,scope=fe,mode=max
+
+  # ---------------- Deploy theo thứ tự dev -> stg -> prd ----------------
+  deploy-dev:
+    needs: [meta, build-backend, build-fe]
+    if: >-
+      always() && !failure() && !cancelled() &&
+      (github.event_name == 'push' || inputs.environment == 'dev')
+    uses: ./.github/workflows/_deploy-env.yml
+    with:
+      environment: dev
+      tag: ${{ needs.meta.outputs.tag }}
+      run_migration: ${{ github.event_name == 'push' || inputs.run_migration }}
+
+  deploy-stg:
+    needs: [meta, deploy-dev]
+    if: >-
+      always() && !failure() && !cancelled() &&
+      (github.event_name == 'push' || inputs.environment == 'stg')
+    uses: ./.github/workflows/_deploy-env.yml
+    with:
+      environment: stg
+      tag: ${{ needs.meta.outputs.tag }}
+      run_migration: ${{ github.event_name == 'push' || inputs.run_migration }}
+
+  deploy-prd:
+    needs: [meta, deploy-stg]
+    if: >-
+      always() && !failure() && !cancelled() &&
+      (github.event_name == 'push' || inputs.environment == 'prd')
+    uses: ./.github/workflows/_deploy-env.yml
+    with:
+      environment: prd # Environment "prd" có Required reviewers -> job dừng chờ duyệt
+      tag: ${{ needs.meta.outputs.tag }}
+      run_migration: ${{ github.event_name == 'push' || inputs.run_migration }}

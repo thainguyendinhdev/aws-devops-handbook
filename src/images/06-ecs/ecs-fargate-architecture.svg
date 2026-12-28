@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" font-family="Helvetica, Arial, sans-serif">
+  <title>ECS Fargate architecture: Route 53, ALB, Fargate tasks in private subnets across 2 AZs, RDS Multi-AZ, ECR, CloudWatch Logs, Secrets Manager</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#232F3E"/>
+    </marker>
+    <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7D8998"/>
+    </marker>
+    <style>
+      .lbl { font-size: 12px; fill: #232F3E; }
+      .small { font-size: 10.5px; fill: #545B64; }
+      .title { font-size: 13px; font-weight: bold; fill: #232F3E; }
+      .box-title { font-size: 13px; font-weight: bold; fill: #FFFFFF; }
+      .box-sub { font-size: 10.5px; fill: #FFFFFF; }
+      .flow { stroke: #232F3E; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .side { stroke: #7D8998; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrow-grey); }
+    </style>
+  </defs>
+
+  <rect width="1000" height="660" fill="#FFFFFF"/>
+
+  <!-- User -->
+  <circle cx="55" cy="112" r="14" fill="#232F3E"/>
+  <path d="M30,160 Q55,124 80,160 Z" fill="#232F3E"/>
+  <text x="55" y="180" text-anchor="middle" class="lbl">Người dùng</text>
+
+  <!-- AWS Cloud -->
+  <rect x="110" y="20" width="875" height="625" rx="6" fill="none" stroke="#232F3E" stroke-width="1.5"/>
+  <rect x="110" y="20" width="92" height="24" fill="#232F3E"/>
+  <text x="156" y="37" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFFFFF">AWS Cloud</text>
+
+  <!-- Route 53 (global) -->
+  <rect x="128" y="70" width="110" height="56" rx="6" fill="#8C4FFF"/>
+  <text x="183" y="94" text-anchor="middle" class="box-title">Route 53</text>
+  <text x="183" y="111" text-anchor="middle" class="box-sub">app.example.com</text>
+
+  <!-- Region -->
+  <rect x="255" y="52" width="520" height="580" rx="6" fill="none" stroke="#147EBA" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <text x="265" y="70" class="title" fill="#147EBA">Region ap-northeast-1</text>
+
+  <!-- VPC -->
+  <rect x="270" y="110" width="490" height="510" rx="6" fill="none" stroke="#8C4FFF" stroke-width="2"/>
+  <text x="280" y="128" class="title" fill="#8C4FFF">VPC 10.0.0.0/16</text>
+
+  <!-- Internet Gateway -->
+  <rect x="470" y="92" width="90" height="36" rx="6" fill="#8C4FFF"/>
+  <text x="515" y="115" text-anchor="middle" class="box-title" font-size="12">IGW</text>
+
+  <!-- AZ columns -->
+  <rect x="285" y="140" width="225" height="468" rx="4" fill="none" stroke="#147EBA" stroke-dasharray="4 3"/>
+  <text x="397" y="603" text-anchor="middle" class="small">Availability Zone 1a</text>
+  <rect x="520" y="140" width="225" height="468" rx="4" fill="none" stroke="#147EBA" stroke-dasharray="4 3"/>
+  <text x="632" y="603" text-anchor="middle" class="small">Availability Zone 1c</text>
+
+  <!-- Public subnets -->
+  <rect x="295" y="150" width="205" height="112" rx="4" fill="#E9F3E6" stroke="#7AA116"/>
+  <text x="303" y="165" class="small" fill="#3F6B0A">Public subnet 10.0.0.0/24</text>
+  <rect x="530" y="150" width="205" height="112" rx="4" fill="#E9F3E6" stroke="#7AA116"/>
+  <text x="538" y="165" class="small" fill="#3F6B0A">Public subnet 10.0.1.0/24</text>
+
+  <!-- ALB spanning both AZs -->
+  <rect x="320" y="175" width="390" height="40" rx="6" fill="#8C4FFF"/>
+  <text x="515" y="194" text-anchor="middle" class="box-title">Application Load Balancer (demo-alb)</text>
+  <text x="515" y="208" text-anchor="middle" class="box-sub">Listener HTTPS :443 (ACM) → Target group demo-web-tg (ip)</text>
+
+  <!-- NAT gateways -->
+  <rect x="345" y="225" width="105" height="28" rx="5" fill="#8C4FFF" opacity="0.85"/>
+  <text x="397" y="243" text-anchor="middle" class="box-sub" font-weight="bold">NAT Gateway</text>
+  <rect x="580" y="225" width="105" height="28" rx="5" fill="#8C4FFF" opacity="0.85"/>
+  <text x="632" y="243" text-anchor="middle" class="box-sub" font-weight="bold">NAT Gateway</text>
+
+  <!-- Private app subnets -->
+  <rect x="295" y="275" width="205" height="160" rx="4" fill="#E6F2F8" stroke="#147EBA"/>
+  <text x="303" y="290" class="small" fill="#0B5A8A">Private subnet (app) 10.0.10.0/24</text>
+  <rect x="530" y="275" width="205" height="160" rx="4" fill="#E6F2F8" stroke="#147EBA"/>
+  <text x="538" y="290" class="small" fill="#0B5A8A">Private subnet (app) 10.0.11.0/24</text>
+
+  <!-- ECS cluster boundary -->
+  <rect x="305" y="300" width="420" height="125" rx="6" fill="none" stroke="#ED7100" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <rect x="476" y="333" width="78" height="80" rx="4" fill="#FFF4E8" stroke="#ED7100" stroke-width="0.8"/>
+  <text x="515" y="345" text-anchor="middle" class="small" fill="#B35500" font-weight="bold">ECS cluster</text>
+  <text x="515" y="359" text-anchor="middle" class="small" fill="#B35500">demo-cluster</text>
+  <text x="515" y="379" text-anchor="middle" class="small" fill="#B35500" font-weight="bold">Service</text>
+  <text x="515" y="393" text-anchor="middle" class="small" fill="#B35500">demo-web</text>
+  <text x="515" y="407" text-anchor="middle" class="small" fill="#B35500">desired = 2</text>
+
+  <!-- Fargate tasks -->
+  <rect x="325" y="325" width="145" height="88" rx="6" fill="#ED7100"/>
+  <text x="397" y="347" text-anchor="middle" class="box-title">Fargate task</text>
+  <text x="397" y="364" text-anchor="middle" class="box-sub">container "web" :3000</text>
+  <text x="397" y="379" text-anchor="middle" class="box-sub">ENI riêng (awsvpc)</text>
+  <text x="397" y="394" text-anchor="middle" class="box-sub">SG: demo-web-task-sg</text>
+  <rect x="560" y="325" width="145" height="88" rx="6" fill="#ED7100"/>
+  <text x="632" y="347" text-anchor="middle" class="box-title">Fargate task</text>
+  <text x="632" y="364" text-anchor="middle" class="box-sub">container "web" :3000</text>
+  <text x="632" y="379" text-anchor="middle" class="box-sub">ENI riêng (awsvpc)</text>
+  <text x="632" y="394" text-anchor="middle" class="box-sub">SG: demo-web-task-sg</text>
+
+  <!-- Private DB subnets -->
+  <rect x="295" y="448" width="205" height="140" rx="4" fill="#E6F2F8" stroke="#147EBA"/>
+  <text x="303" y="463" class="small" fill="#0B5A8A">Private subnet (db) 10.0.20.0/24</text>
+  <rect x="530" y="448" width="205" height="140" rx="4" fill="#E6F2F8" stroke="#147EBA"/>
+  <text x="538" y="463" class="small" fill="#0B5A8A">Private subnet (db) 10.0.21.0/24</text>
+
+  <!-- RDS -->
+  <rect x="325" y="485" width="145" height="70" rx="6" fill="#C925D1"/>
+  <text x="397" y="510" text-anchor="middle" class="box-title">RDS MySQL</text>
+  <text x="397" y="527" text-anchor="middle" class="box-sub">Primary</text>
+  <text x="397" y="542" text-anchor="middle" class="box-sub">SG: chỉ 3306 từ task SG</text>
+  <rect x="560" y="485" width="145" height="70" rx="6" fill="#C925D1" opacity="0.75"/>
+  <text x="632" y="510" text-anchor="middle" class="box-title">RDS MySQL</text>
+  <text x="632" y="527" text-anchor="middle" class="box-sub">Standby (Multi-AZ)</text>
+
+  <!-- Side services -->
+  <rect x="805" y="150" width="160" height="60" rx="6" fill="#ED7100"/>
+  <text x="885" y="176" text-anchor="middle" class="box-title">Amazon ECR</text>
+  <text x="885" y="193" text-anchor="middle" class="box-sub">demo-web:&lt;git-sha&gt;</text>
+
+  <rect x="805" y="240" width="160" height="60" rx="6" fill="#E7157B"/>
+  <text x="885" y="266" text-anchor="middle" class="box-title">CloudWatch Logs</text>
+  <text x="885" y="283" text-anchor="middle" class="box-sub">/ecs/demo-web</text>
+
+  <rect x="805" y="330" width="160" height="60" rx="6" fill="#DD344C"/>
+  <text x="885" y="356" text-anchor="middle" class="box-title">Secrets Manager</text>
+  <text x="885" y="373" text-anchor="middle" class="box-sub">DB_PASSWORD</text>
+
+  <rect x="805" y="420" width="160" height="60" rx="6" fill="#ED7100" opacity="0.8"/>
+  <text x="885" y="446" text-anchor="middle" class="box-title">ECS control plane</text>
+  <text x="885" y="463" text-anchor="middle" class="box-sub">scheduler · deployments</text>
+
+  <text x="885" y="510" text-anchor="middle" class="small">Task đi ra các dịch vụ này qua</text>
+  <text x="885" y="524" text-anchor="middle" class="small">NAT Gateway hoặc VPC Endpoints</text>
+  <text x="885" y="538" text-anchor="middle" class="small">(ecr.api, ecr.dkr, s3, logs,</text>
+  <text x="885" y="552" text-anchor="middle" class="small">secretsmanager)</text>
+
+  <!-- Flows -->
+  <path class="side" d="M72,125 L126,105"/>
+  <text x="80" y="92" class="small">1. DNS</text>
+  <path class="flow" d="M80,140 C200,150 380,60 470,105"/>
+  <text x="300" y="88" class="small">2. HTTPS</text>
+  <path class="flow" d="M515,128 L515,173"/>
+  <path class="flow" d="M430,215 L405,323"/>
+  <path class="flow" d="M600,215 L625,323"/>
+  <text x="452" y="300" class="small" font-weight="bold" fill="#232F3E">3. forward</text>
+  <path class="flow" d="M397,413 L397,483"/>
+  <path class="flow" d="M632,413 L470,505"/>
+  <text x="405" y="445" class="small" font-weight="bold" fill="#232F3E">4. SQL :3306</text>
+  <path class="side" d="M470,520 L558,520"/>
+  <text x="482" y="514" class="small">sync</text>
+
+  <!-- Side service flows from tasks -->
+  <path class="side" d="M705,340 C760,320 770,190 803,182"/>
+  <path class="side" d="M705,355 C770,345 780,275 803,270"/>
+  <path class="side" d="M705,370 L803,360"/>
+  <path class="side" d="M803,450 C770,450 740,420 707,400"/>
+  <text x="742" y="230" class="small">pull image</text>
+  <text x="772" y="300" class="small">logs</text>
+</svg>

@@ -1,0 +1,100 @@
+# Build image → push ECR → deploy ECS Fargate (dev tự động, prd cần duyệt)
+# Copy file này vào .github/workflows/deploy-ecs.yml của repo app.
+# Biến cần khai báo: xem examples/cicd/README.md
+name: Deploy to ECS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Deploy lại một image đã có (git SHA). Bỏ trống = build mới."
+        required: false
+
+permissions:
+  contents: read
+  id-token: write # bắt buộc để xin OIDC token
+
+concurrency:
+  group: deploy-ecs-${{ github.ref }}
+  cancel-in-progress: false # không huỷ deploy đang chạy dở
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+  ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY || 'demo-web' }}
+  CONTAINER_NAME: ${{ vars.CONTAINER_NAME || 'web' }}
+  APP_DIR: ${{ vars.APP_DIR || '.' }} # repo ebook: examples/app
+
+jobs:
+  test:
+    if: ${{ !inputs.image_tag }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.APP_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Unit test
+        run: npm test --if-present
+
+  build:
+    needs: test
+    if: ${{ !inputs.image_tag }}
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Image metadata
+        id: meta
+        run: echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build & push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.APP_DIR }}
+          platforms: linux/amd64 # đổi linux/arm64 nếu task dùng Graviton
+          push: true
+          provenance: false
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.meta.outputs.tag }}
+          build-args: |
+            APP_VERSION=${{ steps.meta.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-dev:
+    needs: build
+    if: ${{ !inputs.image_tag }}
+    uses: ./.github/workflows/deploy-ecs-reusable.yml
+    with:
+      environment: dev
+      image_tag: ${{ needs.build.outputs.image_tag }}
+
+  deploy-prd:
+    needs: [build, deploy-dev]
+    if: ${{ always() && !cancelled() && !failure() }}
+    uses: ./.github/workflows/deploy-ecs-reusable.yml
+    with:
+      environment: prd # environment prd có Required reviewers → dừng chờ duyệt
+      image_tag: ${{ inputs.image_tag || needs.build.outputs.image_tag }}
